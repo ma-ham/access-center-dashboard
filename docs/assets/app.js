@@ -273,6 +273,8 @@
     };
     $("#dl-profile-csv").addEventListener("click", () => currentProfile && download(dict.map((d) => d.name), profRows(), ",", "district_" + currentProfile));
     $("#dl-profile-txt").addEventListener("click", () => currentProfile && download(dict.map((d) => d.name), profRows(), "\t", "district_" + currentProfile));
+    $("#fig-profile-png").addEventListener("click", () => exportProfile("png"));
+    $("#fig-profile-svg").addEventListener("click", () => exportProfile("svg"));
     const big = rows.filter((r) => r.district_id !== STATE_ID).sort((a, b) => (b.enroll_total || 0) - (a.enroll_total || 0))[0];
     renderProfile(big.district_id);
   }
@@ -328,7 +330,9 @@
         .map((d) => `<option value="${d.name}">${esc(d.label)}</option>`).join("") + "</optgroup>").join("");
     $("#x-var").innerHTML = opts; $("#y-var").innerHTML = opts;
     $("#x-var").value = "svi_overall"; $("#y-var").value = "chronic_abs_all";
-    for (const id of ["#x-var", "#y-var", "#min-n", "#fit-line"]) $(id).addEventListener("change", drawScatter);
+    for (const id of ["#x-var", "#y-var", "#min-n", "#fit-line"]) $(id).addEventListener("change", () => drawScatter());
+    $("#fig-scatter-png").addEventListener("click", () => exportScatter("png"));
+    $("#fig-scatter-svg").addEventListener("click", () => exportScatter("svg"));
     const names = byName();
     $("#hl-pick").addEventListener("change", (e) => { hlId = names[e.target.value] || null; drawScatter(); });
     $("#dl-scatter").addEventListener("click", () => {
@@ -346,11 +350,11 @@
     for (let t = a; t <= b + step * 1e-9; t += step) out.push(+t.toFixed(10));
     return { ticks: out, lo: a, hi: b };
   }
-  function drawScatter() {
+  function drawScatter(fixedW, fixedH) {
     if (!meta.datasets) return;
     const svg = $("#scatter"), xv = $("#x-var").value, yv = $("#y-var").value;
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const W = svg.clientWidth || 900, H = svg.clientHeight || 560;
+    const rem = fixedW ? 16 : (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    const W = fixedW || svg.clientWidth || 900, H = fixedH || svg.clientHeight || 560;
     const m = { l: 4.5 * rem, r: 1.5 * rem, t: 1.25 * rem, b: 3.6 * rem };
     const minN = +$("#min-n").value;
     const pts = rows.filter((r) => r.district_id !== STATE_ID && (r.enroll_total || 0) >= minN && typeof r[xv] === "number" && typeof r[yv] === "number");
@@ -423,6 +427,132 @@
     };
     svg.onclick = () => { if (best) { renderProfile(best.district_id); showTab("profile"); } };
     svg.onmouseleave = () => { tip.hidden = true; best = null; };
+  }
+
+
+  // ---------- figure export (PNG and SVG) ----------
+  // Figures are exported in the light theme on white, at publication-friendly
+  // sizes, with a title, data years, sources and a credit line baked in.
+  const CREDIT = "Oregon School District Data Dashboard · ACCESS Center Methods Core, University of Oregon (P50 MH139449)";
+  const FIG_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  function wrapText(text, maxChars) {
+    const out = []; let line = "";
+    for (const w of String(text).split(/\s+/)) {
+      if ((line + " " + w).trim().length > maxChars) { if (line) out.push(line); line = w; } else line = (line + " " + w).trim();
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function textLines(lines, x, y, lh, attrs) {
+    return lines.map((l, i) => `<text x="${x}" y="${y + i * lh}" ${attrs}>${esc(l)}</text>`).join("");
+  }
+  function stamp() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function saveBlob(blob, name) {
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+  function exportSvg(svgText, W, H, base, kind) {
+    const name = `${base}_${stamp()}.${kind}`;
+    if (kind === "svg") { saveBlob(new Blob([svgText], { type: "image/svg+xml" }), name); return; }
+    const img = new Image(), scale = 3; // 3x for print-quality PNG
+    const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml;charset=utf-8" }));
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = W * scale; c.height = H * scale;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => saveBlob(b, name), "image/png");
+    };
+    img.src = url;
+  }
+  /** Copy computed styles onto each SVG node so the file stands alone. */
+  function inlineStyles(src, dst) {
+    const props = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "opacity",
+      "font-size", "font-weight", "font-family", "paint-order", "text-anchor"];
+    const a = src.querySelectorAll("*"), b = dst.querySelectorAll("*");
+    a.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      b[i].setAttribute("style", props.map((p) => `${p}:${cs.getPropertyValue(p)}`).join(";"));
+    });
+  }
+  function figureFrame(innerSvg, w, h, title, subtitle, notes) {
+    const pad = 24, titleLines = wrapText(title, Math.floor(w / 10)), subLines = subtitle ? wrapText(subtitle, Math.floor(w / 7.5)) : [];
+    const noteLines = notes.flatMap((n) => wrapText(n, Math.floor(w / 6.6)));
+    const top = pad + titleLines.length * 24 + subLines.length * 18 + 10;
+    const W = w + pad * 2, H = top + h + 14 + noteLines.length * 16 + pad;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${FIG_FONT}'>` +
+      `<rect width="100%" height="100%" fill="#ffffff"/>` +
+      textLines(titleLines, pad, pad + 18, 24, 'font-size="19" font-weight="700" fill="#191919"') +
+      textLines(subLines, pad, pad + 18 + titleLines.length * 24, 18, 'font-size="13.5" fill="#4a5260"') +
+      `<g transform="translate(${pad} ${top})">${innerSvg}</g>` +
+      textLines(noteLines, pad, top + h + 26, 16, 'font-size="11.5" fill="#4a5260"') + "</svg>";
+    return { svg, W, H };
+  }
+  function withLightTheme(fn) {
+    const root = document.documentElement, saved = { theme: root.dataset.theme, contrast: root.dataset.contrast, text: root.dataset.text };
+    root.dataset.theme = "light"; root.dataset.contrast = "normal"; root.dataset.text = "100";
+    try { return fn(); } finally {
+      if (saved.theme) root.dataset.theme = saved.theme; else delete root.dataset.theme;
+      root.dataset.contrast = saved.contrast; root.dataset.text = saved.text;
+    }
+  }
+  function exportScatter(kind) {
+    const xv = $("#x-var").value, yv = $("#y-var").value;
+    const out = withLightTheme(() => {
+      drawScatter(960, 600);
+      const svg = $("#scatter"), clone = svg.cloneNode(true);
+      inlineStyles(svg, clone);
+      clone.querySelectorAll("title,desc").forEach((n) => n.remove());
+      const inner = `<svg width="960" height="600" viewBox="0 0 960 600">${clone.innerHTML}</svg>`;
+      const stats = $("#scatter-stats").textContent;
+      return figureFrame(inner, 960, 600, `${V[yv].label} by ${V[xv].label}, Oregon school districts`, stats,
+        [$("#scatter-caption").textContent, "Dashed lines: Oregon values. Solid line: unweighted linear fit." + (hlId ? " Diamond: highlighted district." : ""), CREDIT]);
+    });
+    drawScatter();
+    exportSvg(out.svg, out.W, out.H, `figure_${xv}_vs_${yv}`, kind);
+  }
+  function exportProfile(kind) {
+    const r = rows.find((x) => x.district_id === currentProfile), s = rows.find((x) => x.district_id === STATE_ID);
+    if (!r) return;
+    const blue = "#257de0", ink = "#191919", sub = "#4a5260", track = "#eceff3";
+    const W = 900, labelW = 330, barX = labelW + 10, barW = 400, rowH = 22;
+    let y = 0, g = "";
+    const doms = domains.filter((d) => d !== "Identifiers");
+    for (const dom of doms) {
+      const vars = dict.filter((d) => d.domain === dom && d.unit === "%" && typeof r[d.name] === "number");
+      if (!vars.length) continue;
+      const yr = [...new Set(vars.map((d) => d.year))].join(", ");
+      y += 22;
+      g += `<text x="0" y="${y}" font-size="14" font-weight="700" fill="${ink}">${esc(dom)} (${esc(yr)})</text>`;
+      y += 8;
+      for (const d of vars) {
+        const v = r[d.name], sv = s[d.name];
+        y += rowH;
+        g += `<text x="0" y="${y - 6}" font-size="12.5" fill="${ink}">${esc(d.label)}</text>`;
+        g += `<rect x="${barX}" y="${y - 17}" width="${barW}" height="14" fill="${track}" rx="3"/>`;
+        g += `<rect x="${barX}" y="${y - 15}" width="${Math.max(0, Math.min(100, v)) / 100 * barW}" height="10" fill="${blue}" rx="2"/>`;
+        if (typeof sv === "number") g += `<rect x="${barX + Math.min(100, sv) / 100 * barW - 1.5}" y="${y - 21}" width="3" height="22" fill="${ink}"/>`;
+        g += `<text x="${barX + barW + 12}" y="${y - 6}" font-size="12.5" fill="${ink}" font-weight="600">${esc(fmt(d.name, v))}</text>`;
+        g += `<text x="${barX + barW + 70}" y="${y - 6}" font-size="12.5" fill="${sub}">OR ${esc(typeof sv === "number" ? fmt(d.name, sv) : "–")}</text>`;
+      }
+      y += 6;
+    }
+    const legend = `<rect x="0" y="${y + 14}" width="14" height="10" fill="${blue}" rx="2"/><text x="20" y="${y + 23}" font-size="12" fill="${sub}">${esc(r.district_name)}</text>` +
+      `<rect x="${30 + r.district_name.length * 7}" y="${y + 10}" width="3" height="18" fill="${ink}"/><text x="${40 + r.district_name.length * 7}" y="${y + 23}" font-size="12" fill="${sub}">Oregon (OR)</text>`;
+    const H = y + 34;
+    const inner = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}${legend}</svg>`;
+    const used = [...new Set(dict.filter((d) => d.unit === "%" && typeof r[d.name] === "number").map((d) => d.dataset))];
+    const srcs = meta.datasets.filter((d) => used.includes(d.id)).map((d) => `${d.title} (${d.year})`).join("; ");
+    const out = figureFrame(inner, W, H, `${r.district_name}: percentage indicators compared with Oregon`,
+      `${r.county} County · ODE district ID ${r.district_id}${r.NCES_LEAID ? " · NCES " + r.NCES_LEAID : ""} · Suppressed values are omitted`,
+      [`Sources: ${srcs}.`, CREDIT]);
+    exportSvg(out.svg, out.W, out.H, `figure_profile_${r.district_id}`, kind);
   }
 
   // ---------- dictionary ----------

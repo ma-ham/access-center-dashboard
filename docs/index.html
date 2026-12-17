@@ -98,7 +98,7 @@
   <details class="about" open>
     <summary><h2>About these data</h2></summary>
     <div class="about-body">
-      <p>The profile shows every indicator for one district beside the Oregon value, with the difference in a third column. Bars show the district's value on a 0 to 100 scale and the tall dark tick marks Oregon. Each section heading gives the data year.</p>
+      <p>Download the profile as a figure (PNG or SVG) that shows every percentage indicator against Oregon, with sources and years. The profile shows every indicator for one district beside the Oregon value, with the difference in a third column. Bars show the district's value on a 0 to 100 scale and the tall dark tick marks Oregon. Each section heading gives the data year.</p>
       <ul class="caveats">
         <li><b>Community context (SVI).</b> SVI is published for census tracts, which do not line up with district boundaries. Each tract is assigned to districts by its 2020 Census population inside each district, using the Census Bureau's 2020 block assignment files. District SVI values are population-weighted averages of Oregon tract percentile ranks (0 = least, 1 = most vulnerable). They describe the community a district serves, not its students. <em>% population in high-SVI tracts</em> shows how concentrated vulnerability is. Elementary and union high districts overlap, so the same residents can count toward both.</li>
         <li><b>Student groups.</b> Shares of students with disabilities, English learners, students experiencing poverty and other groups come from ODE's attendance file (students enrolled at least 10 days). They can differ slightly from ODE's At-a-Glance profiles, which use other enrollment snapshots.</li>
@@ -111,9 +111,13 @@
       <input list="district-list" id="profile-pick" placeholder="Type a district name" autocomplete="off">
       <datalist id="district-list"></datalist>
     </label>
-    <div class="dl">
+    <div class="dl" role="group" aria-label="Download this profile">
+      <span>Data:</span>
       <button id="dl-profile-csv" class="btn">CSV</button>
       <button id="dl-profile-txt" class="btn">TXT</button>
+      <span>Figure:</span>
+      <button id="fig-profile-png" class="btn ghost">PNG</button>
+      <button id="fig-profile-svg" class="btn ghost">SVG</button>
     </div>
   </div>
   <div id="profile"></div>
@@ -124,7 +128,7 @@
   <details class="about" open>
     <summary><h2>About these data</h2></summary>
     <div class="about-body">
-      <p>Plot any two indicators to see how they move together across districts. Each dot is one district. Dashed lines mark the Oregon values, and a solid line shows the linear fit. A highlighted district is drawn as a larger orange diamond with its name beside it, so it does not rely on color. Hover a dot for details and click it to open the district profile. The same data are available as a table below the chart.</p>
+      <p>Plot any two indicators to see how they move together across districts. Each dot is one district. Dashed lines mark the Oregon values, and a solid line shows the linear fit. Download the figure as PNG (for slides and documents) or SVG (vector, for publications); downloaded figures include a title, the data years, sources and a credit line. A highlighted district is drawn as a larger orange diamond with its name beside it, so it does not rely on color. Hover a dot for details and click it to open the district profile. The same data are available as a table below the chart.</p>
       <ul class="caveats">
         <li><b>Small districts.</b> Rates for very small districts are noisy, so the default shows districts with 500 or more students. Change <em>Minimum enrollment</em> to include more.</li>
         <li><b>Different years.</b> The axis titles give each indicator's data year. Pairing indicators from different years (for example SVI 2022 with 2025-26 attendance) is common but worth noting in any write-up.</li>
@@ -146,7 +150,9 @@
     <p id="scatter-stats" role="status"></p>
     <div class="dl">
       <label class="check"><input type="checkbox" id="fit-line" checked> Show linear fit</label>
-      <button id="dl-scatter" class="btn">Download plotted data (CSV)</button>
+      <button id="dl-scatter" class="btn">Plotted data (CSV)</button>
+      <button id="fig-scatter-png" class="btn ghost">Figure (PNG)</button>
+      <button id="fig-scatter-svg" class="btn ghost">Figure (SVG)</button>
     </div>
   </div>
   <figure class="chart-card">

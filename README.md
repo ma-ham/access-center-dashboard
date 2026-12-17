@@ -10,6 +10,7 @@ Created by the **ACCESS Center Methods Core**, University of Oregon, supported b
 - Choose indicator groups: enrollment and race/ethnicity, student groups (SWD, EL, poverty, homeless and more), chronic absenteeism, ELA/math/science proficiency, 9th grade on-track, graduation, mobility, discipline and SVI.
 - Download the rows and columns on screen as CSV or tab-delimited TXT, or the full dataset.
 - Open a one-page district profile with Oregon comparisons and differences.
+- Download the scatter plot and the district profile as figures (PNG at print resolution, or vector SVG), with title, data years, sources and credit included.
 - See ODE suppression as labelled codes (`supp.`, `<5%`, `>95%`, `n/a`) instead of blank cells, and optionally keep those codes and a citation header in downloads.
 - Plot any two indicators against each other.
 - Read a short "About these data" panel at the top of each tab (sources, years, methods and caveats for that view).
