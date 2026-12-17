@@ -1,0 +1,180 @@
+{
+ "built": "2026-12-17 13:51 UTC",
+ "n_districts": 208,
+ "sources": [
+  {
+   "key": "enrollment",
+   "url": "https://www.oregon.gov/ode/reports-and-data/students/Documents/fallmembershipreport_20252026.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "attendance",
+   "url": "https://www.oregon.gov/ode/reports-and-data/students/Documents/regularattenders_report_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "ela",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Documents/TestResults2526/pagr_Districts_ELA_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "math",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Documents/TestResults2526/pagr_Districts_MATH_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "science",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Documents/TestResults2526/pagr_Districts_SCIENCE_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "ela_state",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Documents/TestResults2526/pagr_State_ELA_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "math_state",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Documents/TestResults2526/pagr_State_MATH_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "science_state",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Documents/TestResults2526/pagr_State_SCIENCE_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "graduation",
+   "url": "https://www.oregon.gov/ode/reports-and-data/students/Documents/cohortmediafile2024-2025.xlsx",
+   "school_year": "2024-25",
+   "path": null
+  },
+  {
+   "key": "ontrack9",
+   "url": "https://www.oregon.gov/ode/schools-and-districts/reportcards/reportcards/Documents/NinthGradeOnTrack_20252026_AllStudents.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "mobility",
+   "url": "https://www.oregon.gov/ode/schools-and-districts/reportcards/reportcards/Documents/StudentMobility_SchoolandDistrict_2526.xlsx",
+   "school_year": "2025-26",
+   "path": null
+  },
+  {
+   "key": "discipline",
+   "url": "https://www.oregon.gov/ode/students-and-family/healthsafety/Documents/DisciplineRestraintSeclusion/2024-2025DisciplineMediaFile.xlsx",
+   "school_year": "2024-25",
+   "path": null
+  },
+  {
+   "key": "svi_tract",
+   "url": "https://svi.cdc.gov/Documents/Data/2022/csv/states/Oregon.csv",
+   "school_year": "2022",
+   "path": null
+  },
+  {
+   "key": "svi_county",
+   "url": "https://svi.cdc.gov/Documents/Data/2022/csv/states_counties/Oregon_county.csv",
+   "school_year": "2022",
+   "path": null
+  }
+ ],
+ "datasets": [
+  {
+   "id": "ids",
+   "title": "District identifiers",
+   "publisher": "Oregon Department of Education (ODE); NCES Common Core of Data",
+   "year": "ODE current year; NCES CCD 2024-25",
+   "url": "https://nces.ed.gov/ccd/",
+   "overview": "Names, ODE institution IDs, county and NCES LEA IDs. The ODE district ID is the key that links every ODE file. The NCES LEA ID links districts to Census and federal data (for example SVI via Census school district boundaries)."
+  },
+  {
+   "id": "enrollment",
+   "title": "ODE Fall Membership Report",
+   "publisher": "Oregon Department of Education",
+   "year_key": "enrollment",
+   "url": "https://www.oregon.gov/ode/reports-and-data/students/Pages/Student-Enrollment-Reports.aspx",
+   "overview": "Official count of K-12 students enrolled on October 1 of the school year, by district, race/ethnicity and grade. Use it for district size and racial/ethnic composition. Counts are headcounts, not full-time equivalents.",
+   "cite": "Oregon Department of Education. Fall Membership Report, {year}. Salem, OR.",
+   "year": "2025-26"
+  },
+  {
+   "id": "attendance",
+   "title": "ODE Regular Attenders / Chronic Absenteeism Report",
+   "publisher": "Oregon Department of Education",
+   "year_key": "attendance",
+   "url": "https://www.oregon.gov/ode/reports-and-data/students/Pages/Attendance-and-Absenteeism.aspx",
+   "overview": "Share of students who attended more than 90% of their enrolled days (regular attenders) or missed 10% or more (chronically absent). Students enrolled at least 10 days are counted. Reported by student group. The dashboard also uses this file's student-group counts to describe each district's population (for example the share of students with disabilities), because ODE reports these groups here in one place.",
+   "cite": "Oregon Department of Education. Regular Attenders Report, {year}. Salem, OR.",
+   "year": "2025-26"
+  },
+  {
+   "id": "assessment",
+   "title": "ODE Statewide Assessment Results (OSAS)",
+   "publisher": "Oregon Department of Education",
+   "year_key": "ela",
+   "url": "https://www.oregon.gov/ode/educator-resources/assessment/Pages/Assessment-Group-Reports.aspx",
+   "overview": "Results of the Oregon Statewide Assessment System: Smarter Balanced English language arts and mathematics (grades 3-8 and 11) and the Oregon science test (grades 5, 8 and 11). Percent proficient is the share of tested students scoring at Level 3 or 4. Includes the Oregon Extended Assessment for students with the most significant cognitive disabilities.",
+   "cite": "Oregon Department of Education. Statewide Assessment Results by District, {year}. Salem, OR.",
+   "year": "2025-26"
+  },
+  {
+   "id": "ontrack9",
+   "title": "ODE 9th Grade On-Track",
+   "publisher": "Oregon Department of Education",
+   "year_key": "ontrack9",
+   "url": "https://www.oregon.gov/ode/schools-and-districts/reportcards/Pages/default.aspx",
+   "overview": "Share of first-time 9th graders who earned at least 25% of the credits needed to graduate by the end of 9th grade. A strong early predictor of graduation.",
+   "cite": "Oregon Department of Education. 9th Grade On-Track, {year}. Salem, OR.",
+   "year": "2025-26"
+  },
+  {
+   "id": "graduation",
+   "title": "ODE Cohort Graduation Rate Media File",
+   "publisher": "Oregon Department of Education",
+   "year_key": "graduation",
+   "url": "https://www.oregon.gov/ode/reports-and-data/students/Pages/Cohort-Graduation-Rate.aspx",
+   "overview": "Four-year adjusted cohort graduation rate (regular, modified and some other diplomas) and five-year completion rate for students who entered high school together. Released about one year after the cohort's expected graduation, so it lags the other ODE measures by a year.",
+   "cite": "Oregon Department of Education. Cohort Graduation Rate Media File, {year}. Salem, OR.",
+   "year": "2024-25"
+  },
+  {
+   "id": "mobility",
+   "title": "ODE Student Mobility",
+   "publisher": "Oregon Department of Education",
+   "year_key": "mobility",
+   "url": "https://www.oregon.gov/ode/schools-and-districts/reportcards/Pages/default.aspx",
+   "overview": "Share of students who entered or left the district during the school year. High mobility affects intervention dosage, attrition and outcome measurement.",
+   "cite": "Oregon Department of Education. Student Mobility, {year}. Salem, OR.",
+   "year": "2025-26"
+  },
+  {
+   "id": "discipline",
+   "title": "ODE Discipline Media File",
+   "publisher": "Oregon Department of Education",
+   "year_key": "discipline",
+   "url": "https://www.oregon.gov/ode/students-and-family/healthsafety/Pages/default.aspx",
+   "overview": "Unduplicated counts of students who received an out-of-school suspension, in-school suspension or expulsion. Published a year after the school year ends. Rates on this dashboard divide by the same year's fall enrollment.",
+   "cite": "Oregon Department of Education. Discipline Media File, {year}. Salem, OR.",
+   "year": "2024-25"
+  },
+  {
+   "id": "svi",
+   "title": "CDC/ATSDR Social Vulnerability Index (SVI)",
+   "publisher": "Centers for Disease Control and Prevention / Agency for Toxic Substances and Disease Registry",
+   "year_key": "svi_tract",
+   "url": "https://www.atsdr.cdc.gov/place-health/php/svi/index.html",
+   "overview": "Ranks every census tract on 16 social factors from the American Community Survey (2018-2022 5-year estimates for SVI 2022), grouped into four themes: socioeconomic status, household characteristics, racial and ethnic minority status (with limited English), and housing type and transportation. This dashboard uses the Oregon-specific file, which ranks tracts against other Oregon tracts (0 = least, 1 = most vulnerable). Tract values are linked to school districts using 2020 Census school district boundaries, weighted by each tract's 2020 population inside the district. District SVI values are therefore population-weighted averages of tract percentile ranks, not percentile ranks themselves.",
+   "cite": "Centers for Disease Control and Prevention/Agency for Toxic Substances and Disease Registry/Geospatial Research, Analysis, and Services Program. CDC/ATSDR Social Vulnerability Index {year} Database Oregon.",
+   "year": "2022"
+  }
+ ]
+}
