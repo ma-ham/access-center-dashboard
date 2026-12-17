@@ -1,1 +1,75 @@
-# access-center-dashboard
+# Oregon School District Data Dashboard
+
+A static GitHub Pages site for school-based researchers at the University of Oregon P50 ACCESS Center. It joins community vulnerability (CDC/ATSDR Social Vulnerability Index) with Oregon Department of Education (ODE) report card data for every Oregon school district.
+
+**What users can do**
+
+- Search by district, county or ID, filter by county, and sort any column.
+- Choose indicator groups: enrollment and race/ethnicity, student groups (SWD, EL, poverty, homeless and more), chronic absenteeism, ELA/math/science proficiency, 9th grade on-track, graduation, mobility, discipline and SVI.
+- Download the rows and columns on screen as CSV or tab-delimited TXT, or the full dataset.
+- Open a one-page district profile with Oregon comparisons.
+- Plot any two indicators against each other.
+- Search a data dictionary and short overviews of each source, with citations and data years.
+
+## Data sources
+
+| Source | Level | Year used now | Refresh |
+|---|---|---|---|
+| ODE Fall Membership Report | District | 2025-26 | Annual (winter) |
+| ODE Regular Attenders (chronic absenteeism, student-group counts) | District, state | 2025-26 | Annual (fall) |
+| ODE Statewide Assessment (OSAS) ELA, math, science | District, state | 2025-26 | Annual (fall) |
+| ODE 9th Grade On-Track | District | 2025-26 | Annual (fall) |
+| ODE Cohort Graduation Rate | District, state | 2024-25 | Annual (winter) |
+| ODE Student Mobility | District | 2025-26 | Annual (fall) |
+| ODE Discipline Media File | District | 2024-25 | Annual |
+| CDC/ATSDR SVI, Oregon tract and county files | Tract to district | 2022 | Every 2 years |
+| Census 2020 block assignment files and PL 94-171 block population | Crosswalk | 2020 | Once per decade |
+| NCES Common Core of Data LEA directory | ID crosswalk | 2024-25 | As needed |
+
+The full variable list is in the site's **Data dictionary** tab and in [`scripts/dictionary.py`](scripts/dictionary.py).
+
+## How SVI is linked to districts
+
+SVI is published for census tracts. `scripts/build_crosswalk.py` assigns every 2020 Census block to its unified, elementary or secondary school district (Census block assignment files), sums block population to tract-by-district pieces, and weights each tract by its population share inside the district. District SVI values are population-weighted means of Oregon tract percentile ranks. NCES LEA IDs link Census districts to ODE district IDs. ESDs and state programs have no boundary and no SVI values.
+
+## Repository layout
+
+```
+docs/                     GitHub Pages site (index.html, assets/, data/)
+docs/data/                Built data: districts.json, oregon_districts.csv, dictionary.json, metadata.json
+scripts/sources.py        Finds the newest file for each source and downloads it
+scripts/build_dataset.py  Builds the district table, dictionary and metadata
+scripts/dictionary.py     Dataset overviews and variable definitions (edit here)
+scripts/build_crosswalk.py  One-time tract-to-district crosswalk (2020 geography)
+data/reference/           Committed crosswalks used by the build
+.github/workflows/update-data.yml  Weekly automatic refresh
+```
+
+## Rebuild locally
+
+```bash
+pip install -r requirements.txt
+python scripts/build_dataset.py          # downloads the newest files, writes docs/data/
+python -m http.server -d docs 8000       # preview at http://localhost:8000
+```
+
+Run `python scripts/build_crosswalk.py` only when Census releases new school district geography (after the 2030 Census) or to rebuild the committed crosswalk.
+
+## Automatic updates
+
+`.github/workflows/update-data.yml` runs every Monday and can be started by hand from the **Actions** tab (Update data > Run workflow). It scans ODE's data pages for the newest file in each series, probes for newer years, checks for a new SVI release, rebuilds, and commits `docs/data/` only when the data changed. GitHub Pages then republishes the site.
+
+If ODE renames a file or changes a spreadsheet's layout, the build stops with an error instead of publishing bad data. The site keeps the last good data and GitHub emails the repository owner about the failed run. The fix is usually a one-line change to a pattern in `scripts/sources.py` or a column name in `scripts/build_dataset.py`.
+
+## Setup on GitHub (one time)
+
+1. Settings > Pages > Build and deployment: **Deploy from a branch**, branch `main`, folder `/docs`.
+2. Settings > Actions > General > Workflow permissions: **Read and write permissions** (lets the refresh job commit data).
+3. Free GitHub accounts can publish Pages only from public repositories.
+
+## Caveats
+
+- ODE suppresses small groups (fewer than 10 students) and rates above 95% or below 5%. These cells are blank.
+- Student-group shares come from ODE's attendance file (students enrolled at least 10 days) and can differ slightly from At-a-Glance profiles.
+- Indicator years differ by source; each column's year is in the dictionary and the download's metadata.
+- District SVI describes residents of the district's area, not enrolled students.
