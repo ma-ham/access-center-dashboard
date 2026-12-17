@@ -2,6 +2,8 @@
 
 A static GitHub Pages site for school-based researchers at the University of Oregon P50 ACCESS Center. It joins community vulnerability (CDC/ATSDR Social Vulnerability Index) with Oregon Department of Education (ODE) report card data for every Oregon school district.
 
+Created by the **ACCESS Center Methods Core**, University of Oregon, supported by grant number **P50 MH139449** (funding period 2025–2030). Questions or feedback about the dashboard: mhammon5@uoregon.edu.
+
 **What users can do**
 
 - Search by district, county or ID, filter by county, and sort any column.

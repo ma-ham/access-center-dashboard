@@ -239,7 +239,8 @@
     };
     const lines = [];
     if (header) {
-      lines.push(`# Oregon School District Data Dashboard, data updated ${meta.built}`, `# ${location.href.split("#")[0]}`);
+      lines.push(`# Oregon School District Data Dashboard, data updated ${meta.built}`, `# ${location.href.split("#")[0]}`,
+        "# Created by the ACCESS Center Methods Core, University of Oregon; supported by P50 MH139449 (2025-2030). Contact: mhammon5@uoregon.edu");
       meta.datasets.filter((d) => d.cite).forEach((d) => lines.push(`# Source: ${d.cite.replace("{year}", d.year)}`));
       lines.push("# Variable definitions: see the Data dictionary tab or data/dictionary.json",
         codes ? "# Codes: * = suppressed (fewer than 10 students); <5 / >95 = ODE reports only a range; n/a = not reported" :
@@ -483,7 +484,7 @@
       return m && p ? `https://github.com/${m[1]}/${p}` : "https://github.com/ma-ham/access-center-dashboard";
     })();
     document.querySelectorAll(".repo-link").forEach((a) => (a.href = repo));
-    document.querySelectorAll(".cite-dashboard").forEach((e) => (e.textContent = `Oregon School District Data Dashboard (data updated ${meta.built}). ` +
+    document.querySelectorAll(".cite-dashboard").forEach((e) => (e.textContent = `ACCESS Center Methods Core. Oregon School District Data Dashboard (data updated ${meta.built}). University of Oregon; supported by P50 MH139449. ` +
       `Compiled from Oregon Department of Education report card files and the CDC/ATSDR Social Vulnerability Index. ${location.href.split("#")[0]}`));
     $("#source-list").innerHTML = "<table><caption class=\"sr-only\">Data sources and years</caption><thead><tr><th scope=\"col\">Source</th><th scope=\"col\">Data year</th><th scope=\"col\">Used for</th></tr></thead><tbody>" +
       meta.datasets.filter((d) => d.id !== "ids").map((d) => {
