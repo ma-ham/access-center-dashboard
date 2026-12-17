@@ -9,7 +9,8 @@ A static GitHub Pages site for school-based researchers at the University of Ore
 - Download the rows and columns on screen as CSV or tab-delimited TXT, or the full dataset.
 - Open a one-page district profile with Oregon comparisons.
 - Plot any two indicators against each other.
-- Search a data dictionary and short overviews of each source, with citations and data years.
+- Read a short "About these data" panel at the top of each tab (sources, years, methods and caveats for that view).
+- Search and sort a data dictionary, with overviews of each source, citations and data years.
 
 ## Data sources
 
@@ -26,7 +27,7 @@ A static GitHub Pages site for school-based researchers at the University of Ore
 | Census 2020 block assignment files and PL 94-171 block population | Crosswalk | 2020 | Once per decade |
 | NCES Common Core of Data LEA directory | ID crosswalk | 2024-25 | As needed |
 
-The full variable list is in the site's **Data dictionary** tab and in [`scripts/dictionary.py`](scripts/dictionary.py).
+The full variable list and dataset overviews are in the site's **Data dictionary** tab and in [`scripts/dictionary.py`](scripts/dictionary.py).
 
 ## How SVI is linked to districts
 

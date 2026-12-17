@@ -21,7 +21,6 @@
     <button role="tab" aria-selected="false" aria-controls="tab-profile" id="t-profile">District profile</button>
     <button role="tab" aria-selected="false" aria-controls="tab-compare" id="t-compare">Compare indicators</button>
     <button role="tab" aria-selected="false" aria-controls="tab-dictionary" id="t-dictionary">Data dictionary</button>
-    <button role="tab" aria-selected="false" aria-controls="tab-about" id="t-about">About the data</button>
   </nav>
 </header>
 
@@ -29,6 +28,19 @@
 
 <!-- EXPLORE -->
 <section role="tabpanel" id="tab-explore" aria-labelledby="t-explore">
+  <details class="about" open>
+    <summary>About these data</summary>
+    <div class="about-body">
+      <p>Each row is one Oregon school district from ODE's Fall Membership Report, with an Oregon row on top for reference. Education service districts (ESDs) and state programs are hidden by default. They have no geographic boundary, so they have no SVI values.</p>
+      <div id="source-list" class="source-list"></div>
+      <ul class="caveats">
+        <li><b>Suppression.</b> ODE hides results for groups with fewer than 10 students and masks rates above 95% or below 5%. These cells show a dash. Rates for small districts can swing widely from year to year.</li>
+        <li><b>Different years.</b> Each source has its own release schedule. Graduation and discipline data lag one year. SVI is released every two years from 5-year American Community Survey estimates.</li>
+        <li><b>Automatic updates.</b> Every Monday a scheduled job checks ODE and CDC for newer files, rebuilds the dataset with the scripts in the <a class="repo-link" href="#">GitHub repository</a>, and republishes the site when something changed.</li>
+      </ul>
+      <p class="cite-line"><b>Cite this dashboard:</b> <span class="cite-dashboard"></span></p>
+    </div>
+  </details>
   <div class="controls">
     <label class="grow">Search district or county
       <input type="search" id="q" placeholder="e.g. Bethel, Lane, 2082" autocomplete="off">
@@ -54,11 +66,22 @@
   <div class="table-wrap" tabindex="0" aria-label="District table, scrolls horizontally">
     <table id="grid" class="grid"></table>
   </div>
-  <p class="note">Click a column header to sort (click again to reverse). Click a district name to open its profile. The Oregon row stays on top for reference. Blank cells are suppressed by ODE for privacy or not applicable; see <a href="#" data-goto="about">About the data</a>.</p>
+  <p class="note">Click a column header to sort (click again to reverse). Click a district name to open its profile. The Oregon row stays on top for reference. A dash means ODE suppressed the value for privacy or it does not apply.</p>
 </section>
 
 <!-- PROFILE -->
 <section role="tabpanel" id="tab-profile" aria-labelledby="t-profile" hidden>
+  <details class="about" open>
+    <summary>About these data</summary>
+    <div class="about-body">
+      <p>The profile shows every indicator for one district beside the Oregon value. Bars show the district's value and the black tick marks Oregon. Each section heading gives the data year.</p>
+      <ul class="caveats">
+        <li><b>Community context (SVI).</b> SVI is published for census tracts, which do not line up with district boundaries. Each tract is assigned to districts by its 2020 Census population inside each district, using the Census Bureau's 2020 block assignment files. District SVI values are population-weighted averages of Oregon tract percentile ranks (0 = least, 1 = most vulnerable). They describe the community a district serves, not its students. <em>% population in high-SVI tracts</em> shows how concentrated vulnerability is. Elementary and union high districts overlap, so the same residents can count toward both.</li>
+        <li><b>Student groups.</b> Shares of students with disabilities, English learners, students experiencing poverty and other groups come from ODE's attendance file (students enrolled at least 10 days). They can differ slightly from ODE's At-a-Glance profiles, which use other enrollment snapshots.</li>
+        <li><b>Small numbers.</b> A dash means ODE suppressed the value (fewer than 10 students, or a rate above 95% or below 5%). Check enrollment before comparing small districts.</li>
+      </ul>
+    </div>
+  </details>
   <div class="controls">
     <label class="grow">District
       <input list="district-list" id="profile-pick" placeholder="Type a district name" autocomplete="off">
@@ -74,6 +97,17 @@
 
 <!-- COMPARE -->
 <section role="tabpanel" id="tab-compare" aria-labelledby="t-compare" hidden>
+  <details class="about" open>
+    <summary>About these data</summary>
+    <div class="about-body">
+      <p>Plot any two indicators to see how they move together across districts. Each dot is one district; dashed lines mark the Oregon values. Hover a dot for details and click it to open the district profile.</p>
+      <ul class="caveats">
+        <li><b>Small districts.</b> Rates for very small districts are noisy, so the default shows districts with 500 or more students. Change <em>Minimum enrollment</em> to include more.</li>
+        <li><b>Different years.</b> The axis titles give each indicator's data year. Pairing indicators from different years (for example SVI 2022 with 2025-26 attendance) is common but worth noting in any write-up.</li>
+        <li><b>Correlation.</b> Pearson r is descriptive and unweighted: large and small districts count equally. It does not adjust for anything.</li>
+      </ul>
+    </div>
+  </details>
   <div class="controls">
     <label>Horizontal axis <select id="x-var"></select></label>
     <label>Vertical axis <select id="y-var"></select></label>
@@ -93,47 +127,29 @@
 
 <!-- DICTIONARY -->
 <section role="tabpanel" id="tab-dictionary" aria-labelledby="t-dictionary" hidden>
+  <details class="about" open>
+    <summary>About the datasets</summary>
+    <div class="about-body">
+      <p>Overview of each source, with the data year, a suggested citation and links to the original files. The search box below filters these overviews and the variable list together.</p>
+      <div id="datasets" class="cards"></div>
+    </div>
+  </details>
   <div class="controls">
-    <label class="grow">Search variables, labels and definitions
-      <input type="search" id="dq" placeholder="e.g. absenteeism, disabilities, poverty, SVI" autocomplete="off">
+    <label class="grow">Search datasets and variables
+      <input type="search" id="dq" placeholder="e.g. absenteeism, disabilities, suppression, census tract" autocomplete="off">
     </label>
     <label>Group <select id="dgroup"><option value="">All groups</option></select></label>
     <div class="dl"><button id="dl-dict" class="btn">Dictionary (CSV)</button></div>
   </div>
   <p id="dcount" class="note" aria-live="polite"></p>
   <div class="table-wrap"><table id="dict" class="grid dict"></table></div>
+  <p class="note">Click a column header to sort (click again to reverse).</p>
 </section>
 
-<!-- ABOUT -->
-<section role="tabpanel" id="tab-about" aria-labelledby="t-about" hidden>
-  <div class="controls">
-    <label class="grow">Search dataset overviews
-      <input type="search" id="aq" placeholder="e.g. suppression, graduation, census tract" autocomplete="off">
-    </label>
-  </div>
-  <div id="datasets" class="cards"></div>
-  <article class="prose" id="methods">
-    <h2>Methods and caveats</h2>
-    <h3>Unit of analysis</h3>
-    <p>One row per Oregon school district as listed in ODE's Fall Membership Report. Education service districts (ESDs) and state programs are included but hidden by default; they have no geographic boundary, so they have no SVI values.</p>
-    <h3>Linking SVI to school districts</h3>
-    <p>SVI is published for census tracts, which do not line up with district boundaries. Each tract's values are assigned to districts in proportion to the tract's 2020 Census population inside each district, using the Census Bureau's 2020 block assignment files and block populations. District SVI values are population-weighted averages of Oregon tract percentile ranks (0 to 1). They describe the community a district serves, not its students. A second measure, <em>% population in high-SVI tracts</em>, shows how concentrated vulnerability is. Elementary and union high districts overlap, so the same residents can count toward both.</p>
-    <h3>Student-group shares</h3>
-    <p>Shares of students with disabilities, English learners, students experiencing poverty and other groups are calculated from ODE's attendance file (students enrolled at least 10 days). They can differ slightly from ODE's At-a-Glance profiles, which use other enrollment snapshots.</p>
-    <h3>Suppression and small numbers</h3>
-    <p>ODE suppresses values for groups with fewer than 10 students and masks rates above 95% or below 5%. These cells are blank here. Rates for small districts can swing widely from year to year; check the enrollment and student counts before comparing.</p>
-    <h3>Different years</h3>
-    <p>Each source has its own release schedule, so years differ by indicator (see each dataset card). Graduation and discipline data lag one year. SVI is released every two years from 5-year American Community Survey estimates.</p>
-    <h3>Automatic updates</h3>
-    <p>A scheduled job checks ODE and CDC every week for newer files, rebuilds the dataset with the scripts in the <a id="repo-link" href="#">GitHub repository</a>, and republishes this site when something changed. The date at the top shows the last rebuild.</p>
-    <h3>How to cite this dashboard</h3>
-    <p id="cite-dashboard"></p>
-  </article>
-</section>
 </main>
 
 <footer class="wrap site-foot">
-  <p>Built for researchers at the University of Oregon P50 ACCESS Center. Data are public and come from the agencies listed under <a href="#" data-goto="about">About the data</a>; this site is not affiliated with or endorsed by ODE or CDC/ATSDR.</p>
+  <p>Built for researchers at the University of Oregon P50 ACCESS Center. Data are public and come from the agencies listed under <a href="#" data-goto="dictionary">Data dictionary</a>; this site is not affiliated with or endorsed by ODE or CDC/ATSDR.</p>
 </footer>
 <script src="assets/app.js"></script>
 </body>
