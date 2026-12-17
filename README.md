@@ -2,12 +2,16 @@
 
 A static GitHub Pages site for school-based researchers at the University of Oregon P50 ACCESS Center. It joins community vulnerability (CDC/ATSDR Social Vulnerability Index) with Oregon Department of Education (ODE) report card data for every Oregon school district.
 
+Created by the **ACCESS Center Methods Core**, University of Oregon, supported by grant number **P50 MH139449** (funding period 2025–2030). Questions or feedback about the dashboard: mhammon5@uoregon.edu.
+
 **What users can do**
 
 - Search by district, county or ID, filter by county, and sort any column.
 - Choose indicator groups: enrollment and race/ethnicity, student groups (SWD, EL, poverty, homeless and more), chronic absenteeism, ELA/math/science proficiency, 9th grade on-track, graduation, mobility, discipline and SVI.
 - Download the rows and columns on screen as CSV or tab-delimited TXT, or the full dataset.
-- Open a one-page district profile with Oregon comparisons.
+- Open a one-page district profile with Oregon comparisons and differences.
+- Download the scatter plot and the district profile as figures (PNG at print resolution, or vector SVG), with title, data years, sources and credit included.
+- See ODE suppression as labelled codes (`supp.`, `<5%`, `>95%`, `n/a`) instead of blank cells, and optionally keep those codes and a citation header in downloads.
 - Plot any two indicators against each other.
 - Read a short "About these data" panel at the top of each tab (sources, years, methods and caveats for that view).
 - Search and sort a data dictionary, with overviews of each source, citations and data years.
@@ -37,7 +41,7 @@ SVI is published for census tracts. `scripts/build_crosswalk.py` assigns every 2
 
 ```
 docs/                     GitHub Pages site (index.html, assets/, data/)
-docs/data/                Built data: districts.json, oregon_districts.csv, dictionary.json, metadata.json
+docs/data/                Built data: districts.json, oregon_districts.csv, oregon_districts_suppression.csv, dictionary.json, metadata.json
 scripts/sources.py        Finds the newest file for each source and downloads it
 scripts/build_dataset.py  Builds the district table, dictionary and metadata
 scripts/dictionary.py     Dataset overviews and variable definitions (edit here)
@@ -67,6 +71,16 @@ If ODE renames a file or changes a spreadsheet's layout, the build stops with an
 1. Settings > Pages > Build and deployment: **Deploy from a branch**, branch `main`, folder `/docs`.
 2. Settings > Actions > General > Workflow permissions: **Read and write permissions** (lets the refresh job commit data).
 3. Free GitHub accounts can publish Pages only from public repositories.
+
+## Accessibility
+
+The site targets WCAG 2.2 AA and is checked with axe-core in light, dark and high-contrast modes and at 150% text size. It has:
+
+- Text size, contrast (standard or high) and theme (light, dark or match device) controls, remembered per browser. All sizes are in rem, so browser zoom and text settings also work, and the layout reflows to a single column at 320 px width (400% zoom).
+- Keyboard support throughout: tabs use arrow keys, Home and End; sortable headers are buttons that report their sort state to screen readers; a skip link goes to the main content.
+- Charts that do not rely on color: the highlighted district is a labelled diamond, Oregon reference lines are dashed and labelled, the profile bars use a tick for Oregon, and every chart has a table and a CSV download. The two chart colors are from a colorblind-validated palette.
+- Suppressed values are shown as text codes with full explanations for screen readers.
+- Print styles for profiles and tables, and support for Windows high-contrast (forced colors) mode.
 
 ## Caveats
 

@@ -13,28 +13,47 @@
   <div class="wrap">
     <p class="eyebrow">School-based research data resource</p>
     <h1>Oregon School District Data Dashboard</h1>
+    <p class="credit">ACCESS Center Methods Core · University of Oregon · P50 MH139449</p>
     <p class="lede">Community vulnerability (CDC/ATSDR SVI) and student demographics, attendance, achievement and graduation (Oregon Department of Education) for every Oregon school district, in one searchable table.</p>
     <p class="build" id="build-info">Loading data…</p>
+    <div class="display" role="group" aria-label="Display settings">
+      <label>Text size
+        <select id="text-size">
+          <option value="100">Default</option><option value="115">Large</option><option value="130">Larger</option><option value="150">Largest</option>
+        </select>
+      </label>
+      <label>Contrast
+        <select id="contrast">
+          <option value="normal">Standard</option><option value="high">High contrast</option>
+        </select>
+      </label>
+      <label>Theme
+        <select id="theme">
+          <option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option>
+        </select>
+      </label>
+    </div>
   </div>
-  <nav class="tabs wrap" role="tablist" aria-label="Sections">
-    <button role="tab" aria-selected="true" aria-controls="tab-explore" id="t-explore">Explore districts</button>
-    <button role="tab" aria-selected="false" aria-controls="tab-profile" id="t-profile">District profile</button>
-    <button role="tab" aria-selected="false" aria-controls="tab-compare" id="t-compare">Compare indicators</button>
-    <button role="tab" aria-selected="false" aria-controls="tab-dictionary" id="t-dictionary">Data dictionary</button>
-  </nav>
+  <div class="tabs wrap" role="tablist" aria-label="Dashboard sections">
+    <button role="tab" aria-selected="true" aria-controls="tab-explore" id="t-explore" tabindex="0">Explore districts</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-profile" id="t-profile" tabindex="-1">District profile</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-compare" id="t-compare" tabindex="-1">Compare indicators</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-dictionary" id="t-dictionary" tabindex="-1">Data dictionary</button>
+  </div>
 </header>
 
-<main id="main" class="wrap">
+<main id="main" class="wrap" tabindex="-1">
+<noscript><p class="note">This dashboard needs JavaScript. The full data are also available as <a href="data/oregon_districts.csv">a CSV file</a> with a <a href="data/dictionary.json">data dictionary</a>.</p></noscript>
 
 <!-- EXPLORE -->
 <section role="tabpanel" id="tab-explore" aria-labelledby="t-explore">
   <details class="about" open>
-    <summary>About these data</summary>
+    <summary><h2>About these data</h2></summary>
     <div class="about-body">
       <p>Each row is one Oregon school district from ODE's Fall Membership Report, with an Oregon row on top for reference. Education service districts (ESDs) and state programs are hidden by default. They have no geographic boundary, so they have no SVI values.</p>
       <div id="source-list" class="source-list"></div>
       <ul class="caveats">
-        <li><b>Suppression.</b> ODE hides results for groups with fewer than 10 students and masks rates above 95% or below 5%. These cells show a dash. Rates for small districts can swing widely from year to year.</li>
+        <li><b>Suppression.</b> ODE hides results for groups with fewer than 10 students (shown as <span class="flag">supp.</span>) and reports very high or low rates only as <span class="flag">&gt;95%</span> or <span class="flag">&lt;5%</span>. <span class="flag">n/a</span> means ODE reported no value (for example, no students tested). A plain dash means the measure does not apply or was not in the source file. Rates for small districts can swing widely from year to year.</li>
         <li><b>Different years.</b> Each source has its own release schedule. Graduation and discipline data lag one year. SVI is released every two years from 5-year American Community Survey estimates.</li>
         <li><b>Automatic updates.</b> Every Monday a scheduled job checks ODE and CDC for newer files, rebuilds the dataset with the scripts in the <a class="repo-link" href="#">GitHub repository</a>, and republishes the site when something changed.</li>
       </ul>
@@ -55,7 +74,7 @@
     <div id="group-toggles"></div>
   </fieldset>
   <div class="toolbar">
-    <p id="count" aria-live="polite"></p>
+    <p id="count" role="status"></p>
     <div class="dl">
       <span>Download shown rows and columns:</span>
       <button id="dl-csv" class="btn">CSV</button>
@@ -63,22 +82,27 @@
       <button id="dl-all" class="btn ghost">Full dataset (CSV)</button>
     </div>
   </div>
-  <div class="table-wrap" tabindex="0" aria-label="District table, scrolls horizontally">
-    <table id="grid" class="grid"></table>
+  <div class="dl-options">
+    <label class="check"><input type="checkbox" id="opt-codes"> Write suppression codes (supp., &lt;5, &gt;95, n/a) in downloaded cells instead of leaving them blank</label>
+    <label class="check"><input type="checkbox" id="opt-header"> Add a header with sources, data years and citation (lines start with #)</label>
   </div>
-  <p class="note">Click a column header to sort (click again to reverse). Click a district name to open its profile. The Oregon row stays on top for reference. A dash means ODE suppressed the value for privacy or it does not apply.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="grid-caption">
+    <table id="grid" class="grid"><caption id="grid-caption" class="sr-only">Oregon school districts. Column headers are buttons that sort the table.</caption></table>
+  </div>
+  <p class="note">Select a column header to sort; select it again to reverse. Hover or focus a header for its full definition. Select a district name to open its profile. The Oregon row stays on top for reference. Blank or suppressed values always sort last.</p>
+  <p id="sort-status" class="sr-only" role="status"></p>
 </section>
 
 <!-- PROFILE -->
 <section role="tabpanel" id="tab-profile" aria-labelledby="t-profile" hidden>
   <details class="about" open>
-    <summary>About these data</summary>
+    <summary><h2>About these data</h2></summary>
     <div class="about-body">
-      <p>The profile shows every indicator for one district beside the Oregon value. Bars show the district's value and the black tick marks Oregon. Each section heading gives the data year.</p>
+      <p>Download the profile as a figure (PNG or SVG) that shows every percentage indicator against Oregon, with sources and years. The profile shows every indicator for one district beside the Oregon value, with the difference in a third column. Bars show the district's value on a 0 to 100 scale and the tall dark tick marks Oregon. Each section heading gives the data year.</p>
       <ul class="caveats">
         <li><b>Community context (SVI).</b> SVI is published for census tracts, which do not line up with district boundaries. Each tract is assigned to districts by its 2020 Census population inside each district, using the Census Bureau's 2020 block assignment files. District SVI values are population-weighted averages of Oregon tract percentile ranks (0 = least, 1 = most vulnerable). They describe the community a district serves, not its students. <em>% population in high-SVI tracts</em> shows how concentrated vulnerability is. Elementary and union high districts overlap, so the same residents can count toward both.</li>
         <li><b>Student groups.</b> Shares of students with disabilities, English learners, students experiencing poverty and other groups come from ODE's attendance file (students enrolled at least 10 days). They can differ slightly from ODE's At-a-Glance profiles, which use other enrollment snapshots.</li>
-        <li><b>Small numbers.</b> A dash means ODE suppressed the value (fewer than 10 students, or a rate above 95% or below 5%). Check enrollment before comparing small districts.</li>
+        <li><b>Small numbers.</b> <span class="flag">supp.</span> means ODE suppressed the value (fewer than 10 students); <span class="flag">&lt;5%</span> and <span class="flag">&gt;95%</span> mean ODE reports only a range. Check enrollment before comparing small districts.</li>
       </ul>
     </div>
   </details>
@@ -87,9 +111,13 @@
       <input list="district-list" id="profile-pick" placeholder="Type a district name" autocomplete="off">
       <datalist id="district-list"></datalist>
     </label>
-    <div class="dl">
+    <div class="dl" role="group" aria-label="Download this profile">
+      <span>Data:</span>
       <button id="dl-profile-csv" class="btn">CSV</button>
       <button id="dl-profile-txt" class="btn">TXT</button>
+      <span>Figure:</span>
+      <button id="fig-profile-png" class="btn ghost">PNG</button>
+      <button id="fig-profile-svg" class="btn ghost">SVG</button>
     </div>
   </div>
   <div id="profile"></div>
@@ -98,9 +126,9 @@
 <!-- COMPARE -->
 <section role="tabpanel" id="tab-compare" aria-labelledby="t-compare" hidden>
   <details class="about" open>
-    <summary>About these data</summary>
+    <summary><h2>About these data</h2></summary>
     <div class="about-body">
-      <p>Plot any two indicators to see how they move together across districts. Each dot is one district; dashed lines mark the Oregon values. Hover a dot for details and click it to open the district profile.</p>
+      <p>Plot any two indicators to see how they move together across districts. Each dot is one district. Dashed lines mark the Oregon values, and a solid line shows the linear fit. Download the figure as PNG (for slides and documents) or SVG (vector, for publications); downloaded figures include a title, the data years, sources and a credit line. A highlighted district is drawn as a larger orange diamond with its name beside it, so it does not rely on color. Hover a dot for details and click it to open the district profile. The same data are available as a table below the chart.</p>
       <ul class="caveats">
         <li><b>Small districts.</b> Rates for very small districts are noisy, so the default shows districts with 500 or more students. Change <em>Minimum enrollment</em> to include more.</li>
         <li><b>Different years.</b> The axis titles give each indicator's data year. Pairing indicators from different years (for example SVI 2022 with 2025-26 attendance) is common but worth noting in any write-up.</li>
@@ -118,17 +146,31 @@
       <input list="district-list" id="hl-pick" placeholder="Type a district name" autocomplete="off">
     </label>
   </div>
-  <p id="scatter-stats" class="note"></p>
-  <div class="chart-card"><svg id="scatter" role="img" aria-labelledby="scatter-title"><title id="scatter-title">Scatter plot of districts</title></svg>
-    <div id="tip" class="tip" hidden></div>
+  <div class="toolbar">
+    <p id="scatter-stats" role="status"></p>
+    <div class="dl">
+      <label class="check"><input type="checkbox" id="fit-line" checked> Show linear fit</label>
+      <button id="dl-scatter" class="btn">Plotted data (CSV)</button>
+      <button id="fig-scatter-png" class="btn ghost">Figure (PNG)</button>
+      <button id="fig-scatter-svg" class="btn ghost">Figure (SVG)</button>
+    </div>
   </div>
+  <figure class="chart-card">
+    <svg id="scatter" role="img" aria-labelledby="scatter-title scatter-desc"><title id="scatter-title">Scatter plot of districts</title><desc id="scatter-desc"></desc></svg>
+    <div id="tip" class="tip" hidden></div>
+    <figcaption id="scatter-caption" class="note"></figcaption>
+  </figure>
+  <details class="table-view">
+    <summary>Show the plotted data as a table</summary>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Plotted data table"><table id="scatter-table" class="grid"></table></div>
+  </details>
   <p class="note">Each dot is one district. Districts with a blank value on either indicator, or below the minimum enrollment, are left out. Rates for very small districts are noisy, so the default shows districts with 500+ students. Correlation is descriptive and unweighted; large and small districts count equally.</p>
 </section>
 
 <!-- DICTIONARY -->
 <section role="tabpanel" id="tab-dictionary" aria-labelledby="t-dictionary" hidden>
   <details class="about" open>
-    <summary>About the datasets</summary>
+    <summary><h2>About the datasets</h2></summary>
     <div class="about-body">
       <p>Overview of each source, with the data year, a suggested citation and links to the original files. The search box below filters these overviews and the variable list together.</p>
       <div id="datasets" class="cards"></div>
@@ -141,15 +183,18 @@
     <label>Group <select id="dgroup"><option value="">All groups</option></select></label>
     <div class="dl"><button id="dl-dict" class="btn">Dictionary (CSV)</button></div>
   </div>
-  <p id="dcount" class="note" aria-live="polite"></p>
-  <div class="table-wrap"><table id="dict" class="grid dict"></table></div>
-  <p class="note">Click a column header to sort (click again to reverse).</p>
+  <p id="dcount" class="note" role="status"></p>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dict-caption"><table id="dict" class="grid dict"><caption id="dict-caption" class="sr-only">Data dictionary. Column headers are buttons that sort the table.</caption></table></div>
+  <p class="note">Select a column header to sort; select it again to reverse.</p>
 </section>
 
 </main>
 
 <footer class="wrap site-foot">
-  <p>Built for researchers at the University of Oregon P50 ACCESS Center. Data are public and come from the agencies listed under <a href="#" data-goto="dictionary">Data dictionary</a>; this site is not affiliated with or endorsed by ODE or CDC/ATSDR.</p>
+  <h2 class="foot-h">About this dashboard</h2>
+  <p>Created by the <strong>ACCESS Center Methods Core</strong> at the University of Oregon, supported by grant number <strong>P50 MH139449</strong> (funding period 2025–2030).</p>
+  <p>Questions or feedback about the dashboard: <a href="mailto:mhammon5@uoregon.edu">mhammon5@uoregon.edu</a></p>
+  <p>Data are public and come from the agencies listed on the <a href="#dictionary" data-goto="dictionary">Data dictionary</a> tab. This site is not affiliated with or endorsed by ODE or CDC/ATSDR.</p>
 </footer>
 <script src="assets/app.js"></script>
 </body>
