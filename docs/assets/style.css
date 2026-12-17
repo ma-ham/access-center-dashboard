@@ -90,7 +90,7 @@ table.grid { border-collapse: separate; border-spacing: 0; width: max-content; m
 .grid td.na { color: var(--text-secondary); }
 .grid button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
 .dict td { white-space: normal; text-align: left; vertical-align: top; }
-.dict th { text-align: left; cursor: default; }
+.dict th { text-align: left; }
 .dict td:first-child { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
 .dict td.desc { min-width: 320px; max-width: 520px; }
 mark { background: #ffe08a; color: inherit; padding: 0 1px; border-radius: 2px; }
@@ -134,7 +134,22 @@ mark { background: #ffe08a; color: inherit; padding: 0 1px; border-radius: 2px; 
   border-radius: 6px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 260px; }
 .tip b { display: block; margin-bottom: 2px; }
 
-/* about */
+/* about panels at the top of each tab */
+details.about { background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); margin: 0 0 16px; }
+details.about > summary { cursor: pointer; padding: 10px 14px; font-weight: 700; font-size: 15px; }
+details.about[open] > summary { border-bottom: 1px solid var(--grid); }
+.about-body { padding: 4px 16px 12px; font-size: 14px; max-width: 1100px; }
+.about-body p { margin: 8px 0; }
+.caveats { margin: 8px 0; padding-left: 20px; }
+.caveats li { margin: 4px 0; }
+.source-list table { border-collapse: collapse; font-size: 13.5px; margin: 6px 0 2px; width: 100%; max-width: 900px; }
+.source-list th, .source-list td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.source-list th { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.source-list td:nth-child(2) { white-space: nowrap; }
+.cite-line { font-size: 13px; color: var(--text-secondary); }
+details.about .cards { margin: 8px 0 4px; }
+
+/* dataset cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
 .card h3 { margin: 0 0 2px; font-size: 16px; }

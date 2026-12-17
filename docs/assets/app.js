@@ -293,57 +293,87 @@
   }
 
   // ---------- dictionary ----------
+  const DCOLS = [["name", "Variable"], ["label", "Label"], ["domain", "Group"], ["unit", "Unit"],
+    ["description", "Definition"], ["source", "Source"], ["year", "Year"]];
+  const dsort = { key: null, dir: 1 };
   function setupDictionary() {
     $("#dgroup").insertAdjacentHTML("beforeend", domains.map((d) => `<option>${esc(d)}</option>`).join(""));
-    $("#dq").addEventListener("input", renderDict);
+    $("#dq").addEventListener("input", () => { renderDict(); renderDatasets(); });
     $("#dgroup").addEventListener("change", renderDict);
-    $("#dl-dict").addEventListener("click", () => download(["name", "label", "domain", "unit", "description", "notes", "source", "year"], dict, ",", "data_dictionary"));
+    $("#dl-dict").addEventListener("click", () => download(["name", "label", "domain", "unit", "description", "notes", "source", "year"], dictRows(), ",", "data_dictionary"));
     renderDict();
   }
   function hi(text, q) {
     const t = esc(text);
     if (!q) return t;
-    const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+    const re = new RegExp("(" + esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
     return t.replace(re, "<mark>$1</mark>");
   }
-  function renderDict() {
-    const q = $("#dq").value.trim(), g = $("#dgroup").value, ql = q.toLowerCase();
+  function dictRows() {
+    const q = $("#dq").value.trim().toLowerCase(), g = $("#dgroup").value;
     const list = dict.filter((d) => (!g || d.domain === g) &&
-      (!q || [d.name, d.label, d.description, d.notes, d.domain, d.source].join(" ").toLowerCase().includes(ql)));
+      (!q || [d.name, d.label, d.description, d.notes, d.domain, d.source].join(" ").toLowerCase().includes(q)));
+    if (dsort.key) {
+      const k = dsort.key;
+      list.sort((a, b) => String(a[k] ?? "").localeCompare(String(b[k] ?? ""), undefined, { numeric: true }) * dsort.dir);
+    }
+    return list;
+  }
+  function renderDict() {
+    const q = $("#dq").value.trim(), list = dictRows();
     $("#dcount").textContent = `${list.length} of ${dict.length} variables`;
-    $("#dict").innerHTML = "<thead><tr><th>Variable</th><th>Label</th><th>Group</th><th>Unit</th><th>Definition</th><th>Source</th><th>Year</th></tr></thead><tbody>" +
+    const head = "<thead><tr>" + DCOLS.map(([k, l]) =>
+      `<th scope="col" tabindex="0" data-k="${k}" aria-sort="${dsort.key === k ? (dsort.dir === 1 ? "ascending" : "descending") : "none"}">${l}</th>`).join("") + "</tr></thead>";
+    const t = $("#dict");
+    t.innerHTML = head + "<tbody>" +
       list.map((d) => `<tr><td>${hi(d.name, q)}</td><td>${hi(d.label, q)}</td><td>${hi(d.domain, q)}</td><td>${esc(d.unit)}</td>` +
         `<td class="desc">${hi(d.description, q)}${d.notes ? `<br><span class="note">${hi(d.notes, q)}</span>` : ""}</td>` +
         `<td>${hi(d.source, q)}</td><td>${esc(d.year)}</td></tr>`).join("") + "</tbody>";
+    t.querySelectorAll("th").forEach((th) => {
+      const go = () => {
+        const k = th.dataset.k;
+        if (dsort.key === k) dsort.dir = -dsort.dir; else { dsort.key = k; dsort.dir = 1; }
+        renderDict();
+        t.querySelector(`th[data-k="${k}"]`).focus();
+      };
+      th.addEventListener("click", go);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
   }
 
-  // ---------- about ----------
+  // ---------- about the data (shown at the top of each tab) ----------
+  const FILES = {
+    enrollment: ["enrollment"], attendance: ["attendance"], assessment: ["ela", "math", "science", "ela_state", "math_state", "science_state"],
+    ontrack9: ["ontrack9"], graduation: ["graduation"], mobility: ["mobility"], discipline: ["discipline"], svi: ["svi_tract", "svi_county"],
+  };
   function setupAbout() {
     const repo = (() => {
       const m = location.hostname.match(/^([^.]+)\.github\.io$/);
       const p = location.pathname.split("/").filter(Boolean)[0];
       return m && p ? `https://github.com/${m[1]}/${p}` : "https://github.com/ma-ham/access-center-dashboard";
     })();
-    $("#repo-link").href = repo;
-    $("#cite-dashboard").textContent = `Oregon School District Data Dashboard (data updated ${meta.built}). ` +
-      `Compiled from Oregon Department of Education report card files and the CDC/ATSDR Social Vulnerability Index. ${location.href.split("#")[0]}`;
+    document.querySelectorAll(".repo-link").forEach((a) => (a.href = repo));
+    document.querySelectorAll(".cite-dashboard").forEach((e) => (e.textContent = `Oregon School District Data Dashboard (data updated ${meta.built}). ` +
+      `Compiled from Oregon Department of Education report card files and the CDC/ATSDR Social Vulnerability Index. ${location.href.split("#")[0]}`));
+    // compact source list for the Explore tab
+    $("#source-list").innerHTML = "<table><thead><tr><th>Source</th><th>Data year</th><th>Used for</th></tr></thead><tbody>" +
+      meta.datasets.filter((d) => d.id !== "ids").map((d) => {
+        const doms = [...new Set(dict.filter((x) => x.dataset === d.id).map((x) => x.domain))].join(", ");
+        return `<tr><td><a href="${esc(d.url)}">${esc(d.title)}</a></td><td>${esc(d.year)}</td><td>${esc(doms)}</td></tr>`;
+      }).join("") + "</tbody></table><p class=\"note\">Full overviews, citations and definitions are on the <a href=\"#\" data-goto=\"dictionary\">Data dictionary</a> tab.</p>";
+    $("#source-list").querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); showTab(a.dataset.goto); }));
+    renderDatasets();
+  }
+  function renderDatasets() {
     const src = Object.fromEntries(meta.sources.map((s) => [s.key, s.url]));
-    const files = {
-      enrollment: ["enrollment"], attendance: ["attendance"], assessment: ["ela", "math", "science", "ela_state", "math_state", "science_state"],
-      ontrack9: ["ontrack9"], graduation: ["graduation"], mobility: ["mobility"], discipline: ["discipline"], svi: ["svi_tract", "svi_county"],
-    };
-    const render = () => {
-      const q = $("#aq").value.trim(), ql = q.toLowerCase();
-      const list = meta.datasets.filter((d) => !q || [d.title, d.publisher, d.overview, d.cite].join(" ").toLowerCase().includes(ql));
-      $("#datasets").innerHTML = list.map((d) => {
-        const nv = dict.filter((x) => x.dataset === d.id).length;
-        const links = (files[d.id] || []).filter((k) => src[k]).map((k) => `<li><a href="${esc(src[k])}">${esc(src[k].split("/").pop())}</a></li>`).join("");
-        return `<article class="card"><h3>${hi(d.title, q)}</h3><p class="meta">${hi(d.publisher, q)} · Data year: <b>${esc(d.year)}</b> · ${nv} variable${nv === 1 ? "" : "s"}</p>` +
-          `<p>${hi(d.overview, q)}</p>${d.cite ? `<p class="cite">${hi(d.cite.replace("{year}", d.year), q)}</p>` : ""}` +
-          `<p><a href="${esc(d.url)}">Source page</a></p>${links ? `<details><summary>Files used</summary><ul>${links}</ul></details>` : ""}</article>`;
-      }).join("") || `<p class="note">No dataset overview matches “${esc(q)}”. Try the Data dictionary tab.</p>`;
-    };
-    $("#aq").addEventListener("input", render);
-    render();
+    const q = $("#dq").value.trim(), ql = q.toLowerCase();
+    const list = meta.datasets.filter((d) => !q || [d.title, d.publisher, d.overview, d.cite].join(" ").toLowerCase().includes(ql));
+    $("#datasets").innerHTML = list.map((d) => {
+      const nv = dict.filter((x) => x.dataset === d.id).length;
+      const links = (FILES[d.id] || []).filter((k) => src[k]).map((k) => `<li><a href="${esc(src[k])}">${esc(src[k].split("/").pop())}</a></li>`).join("");
+      return `<article class="card"><h3>${hi(d.title, q)}</h3><p class="meta">${hi(d.publisher, q)} · Data year: <b>${esc(d.year)}</b> · ${nv} variable${nv === 1 ? "" : "s"}</p>` +
+        `<p>${hi(d.overview, q)}</p>${d.cite ? `<p class="cite">${hi(d.cite.replace("{year}", d.year), q)}</p>` : ""}` +
+        `<p><a href="${esc(d.url)}">Source page</a></p>${links ? `<details><summary>Files used</summary><ul>${links}</ul></details>` : ""}</article>`;
+    }).join("") || `<p class="note">No dataset overview matches “${esc(q)}”.</p>`;
   }
 })();
