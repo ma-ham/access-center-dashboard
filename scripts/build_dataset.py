@@ -6,6 +6,7 @@
 Outputs (docs/data/):
     districts.json        rows for the dashboard (one per ODE district, plus Oregon)
     oregon_districts.csv  the same table as a flat CSV
+    oregon_districts_suppression.csv  why each blank is blank (suppressed, <5, >95, n/a)
     dictionary.json       variable definitions (generated from VARIABLES below)
     metadata.json         sources, release years, URLs and build time
 """
@@ -37,6 +38,32 @@ def num(s: pd.Series) -> pd.Series:
     return pd.to_numeric(s.astype(str).str.replace(",", "").str.strip(), errors="coerce")
 
 
+# Why a value is missing: FLAGS[column][district_key] = code shown on the site
+FLAGS: dict[str, dict[str, str]] = {}
+
+
+def code_of(raw) -> str | None:
+    """Translate an ODE suppression marker into a short display code."""
+    if raw is None or (isinstance(raw, float) and np.isnan(raw)):
+        return None
+    t = str(raw).replace("%", "").replace(" ", "").strip()
+    if t == "*":
+        return "suppressed"
+    if t.startswith("<") or t.startswith(">"):
+        return t[0] + t[1:].rstrip("0").rstrip(".")
+    if t in ("--", "-"):
+        return "n/a"
+    return None
+
+
+def record_flags(col: str, keys, raw, values) -> None:
+    for k, r, v in zip(keys, raw, values):
+        if pd.isna(v):
+            c = code_of(r)
+            if c:
+                FLAGS.setdefault(col, {})[str(k)] = c
+
+
 def pct(s: pd.Series, fraction: bool = False) -> pd.Series:
     v = num(s)
     return (v * 100 if fraction else v).round(1)
@@ -48,6 +75,8 @@ def pick(df: pd.DataFrame, id_col: str, group_col: str, value_col: str,
     d = df[df[group_col].isin(groups)].copy()
     d["col"] = d[group_col].map(groups)
     d["v"] = pct(d[value_col])
+    for col, g in d.groupby("col"):
+        record_flags(col, g[id_col].astype(str), g[value_col], g["v"])
     out = d.pivot_table(index=id_col, columns="col", values="v", aggfunc="first")
     out.index = out.index.astype(str)
     return out
@@ -194,7 +223,9 @@ def mobility(path: str) -> pd.DataFrame:
     d = d[d["Institution Type"].astype(str).str.lower().isin(["district", "state"])].copy()
     d["key"] = np.where(d["Institution Type"].str.lower() == "state", STATE_ID,
                         d["Institution ID"].astype(str))
-    d["pct_mobile"] = pct(d[find_col(d, "percent of mobile")])
+    raw = d[find_col(d, "percent of mobile")]
+    d["pct_mobile"] = pct(raw)
+    record_flags("pct_mobile", d["key"], raw, d["pct_mobile"])
     return d.set_index("key")[["pct_mobile"]]
 
 
@@ -204,10 +235,12 @@ def discipline(path: str, enroll_prior: pd.Series) -> pd.DataFrame:
     d = d.rename(columns={hdr[0]: "key"})
     d["key"] = d["key"].astype(str)
     d = d[d["key"].str.fullmatch(r"\d+")]
-    out = pd.DataFrame({"key": d["key"],
-                        "disc_oss_n": num(d[find_col(d, "out-of-school")]),
-                        "disc_iss_n": num(d[find_col(d, "in-school")]),
-                        "disc_expulsion_n": num(d[find_col(d, "expulsion")])}).set_index("key")
+    out = pd.DataFrame({"key": d["key"]})
+    for col, needle in (("disc_oss_n", "out-of-school"), ("disc_iss_n", "in-school"), ("disc_expulsion_n", "expulsion")):
+        raw = d[find_col(d, needle)]
+        out[col] = num(raw)
+        record_flags(col, d["key"], raw, out[col])
+    out = out.set_index("key")
     e = enroll_prior.reindex(out.index)
     out["disc_oss_per100"] = (out.disc_oss_n / e * 100).round(2)
     return out
@@ -319,6 +352,15 @@ def build(sources: list[Source]) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / "oregon_districts.csv", index=False)
     records = json.loads(df.to_json(orient="records"))
+    for r in records:
+        f = {c: FLAGS[c][str(r["district_id"])] for c in cols
+             if c in FLAGS and r.get(c) is None and str(r["district_id"]) in FLAGS[c]}
+        if f:
+            r["_f"] = f
+    # Long-format file of why values are missing, for analysts
+    pd.DataFrame([{"district_id": r["district_id"], "variable": c, "code": v}
+                  for r in records for c, v in r.get("_f", {}).items()]
+                 ).to_csv(OUT / "oregon_districts_suppression.csv", index=False)
     (OUT / "districts.json").write_text(json.dumps(records, separators=(",", ":")))
 
     years = {s.key: s.school_year for s in sources}
